@@ -21,7 +21,7 @@ class TestGUIBoardSize(unittest.TestCase):
 
     def test_1_2_display_size_options(self):
         """AC 1.2: Selecting a board size displays the available size options."""
-        available_sizes = [self.gui.size_select.itemText(i) for i in range(self.gui.size_select.count())]
+        available_sizes = [self.gui.game_size_select.itemText(i) for i in range(self.gui.game_size_select.count())]
         expected_sizes = ['5', '7', '9'] 
 
         self.assertEqual(available_sizes, expected_sizes)
@@ -43,7 +43,7 @@ class TestGUIBoardTypes(unittest.TestCase):
     def test_2_2_valid_move_updates_board_state(self):
         expected_types = ['english', 'diamond', 'hexagon']
         board_types = []
-        for button in self.gui.board_type_select.buttons():
+        for button in self.gui.game_type_select.buttons():
             board_types.append(button.text())
         self.assertEqual(board_types, expected_types)
 
@@ -77,4 +77,3 @@ class TestGUIMove(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-    

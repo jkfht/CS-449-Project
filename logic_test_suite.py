@@ -197,5 +197,40 @@ class TestLogicGameOver(unittest.TestCase):
         """AC 5.1: The game detects when there are no valid moves left."""
         self.assertTrue(self.game.game_over() > 0)
 
+class TestLogicRandomize(unittest.TestCase):
+    '''Board randomization testing.'''
+    def setUp(self):
+        """Create a board with a mixture of pegs and empty spaces."""
+        self.board = {
+            (0,4): 0,
+            (1,4): 1,
+            (2,0): 1, (2,1): 1, (2,2): 1, (2,3): 0, (2,4): 1,
+            (3,2): 0,
+            (4,2): 0
+        }
+
+        self.game_controller = PegSolitaireController(False)
+        self.game_controller.new_game(board_type="english", size=5)
+        self.game = self.game_controller.logic
+
+        self.game.board = deepcopy(self.board)
+
+    def test_8_1_randomize_board(self):
+        """AC 8.1: The game can randomize the board."""
+        sum_before = sum(self.board.values())
+        self.game.randomize_board()
+        sum_1 = sum(self.game.board.values())
+        board_1 = deepcopy(self.game.board)
+        self.game.randomize_board()
+        sum_2 = sum(self.game.board.values())
+        board_2 = deepcopy(self.game.board)
+        self.game.randomize_board()
+        sum_3 = sum(self.game.board.values())
+        board_3 = deepcopy(self.game.board)
+        self.assertEqual(sum_before, sum_1)
+        self.assertEqual(sum_before, sum_2)
+        self.assertEqual(sum_before, sum_3)
+        self.assertTrue(any(self.board != board for board in (board_1, board_2, board_3)))
+
 if __name__ == "__main__":
     unittest.main()

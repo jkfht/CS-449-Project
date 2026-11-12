@@ -1,13 +1,12 @@
 '''Contains the GameLogic class for the Peg Solitaire game.'''
+import random
 
 class GameLogic():
     '''Class to handle the logic of the Peg Solitaire game.'''
-    def __init__(self, controller):
-        self.controller = controller
+    def __init__(self):
         self.board = {}
         self.board_type = None
         self.size = None
-        self.valid_moves = []
         self.valid_sizes = {
             "english": [5, 7, 9],
             "diamond": [5, 7, 9],
@@ -19,7 +18,6 @@ class GameLogic():
         self.board_type = str(board_type)
         self.size = size
         self.board = self.generate_board(board_type, size)
-        self.valid_moves = self.get_valid_moves()
 
     def validate_board_parameters(self, board_type, size):
         '''Validates the board type and size.'''
@@ -47,7 +45,6 @@ class GameLogic():
             if self.board == self.generate_board(self.board_type, self.size):
                 self.size = size
                 self.board = self.generate_board(self.board_type, size)
-                self.valid_moves = self.get_valid_moves()
                 return {"board": self.board, "size": self.size}
             else:
                 return {"board": self.board, "size": size}
@@ -74,7 +71,6 @@ class GameLogic():
             self.board_type = board_type
             self.size = new_size
             self.board = self.generate_board(board_type, self.size)
-            self.valid_moves = self.get_valid_moves()
         return {"board": self.board, "size": new_size}
 
     def generate_board(self, board_type, size):
@@ -153,3 +149,20 @@ class GameLogic():
         if not self.get_valid_moves():
             return sum(self.board.values())
         return 0
+
+    def randomize_board(self):
+        pegs = sum(self.board.values())
+        open_positions = list(self.board.keys())
+        for i in self.board.keys():
+            self.board[i] = 0
+        while pegs > 0:
+            pos = random.choice(open_positions)
+            self.board[pos] = 1
+            open_positions.remove(pos)
+            pegs -= 1
+
+    def get_board(self):
+        return self.board
+
+    def get_valid_sizes(self):
+        return self.valid_sizes
