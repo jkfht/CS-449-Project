@@ -29,20 +29,32 @@ class GameGUI(QStackedWidget):
     def new_game(self):
         self.controller.new_game(self.board_type, self.size)
         self.setCurrentWidget(self.game)
+    
+    def replay_game(self, filename):
+        self.setCurrentWidget(self.game)
+        self.controller.start_replay(filename)
+        
 
     def update_board(self, board):
         new_board = QGridLayout()
-        for pos in board.keys():
-            btn = QPushButton(str(board[pos]))
-            btn.setFixedWidth(30)
-            btn.clicked.connect(partial(self.click_position, pos))
-            new_board.addWidget(btn,pos[0],pos[1])
+        new_go_board = QGridLayout()
+        for i in [new_board, new_go_board]:
+            for pos in board.keys():
+                btn = QPushButton(str(board[pos]))
+                btn.setFixedWidth(30)
+                btn.clicked.connect(partial(self.click_position, pos))
+                i.addWidget(btn,pos[0],pos[1])
 
         old_board = QWidget()
         old_board.setLayout(self.board.layout())
         old_board.hide()
         old_board.deleteLater()
         self.board.setLayout(new_board)
+        old_board = QWidget()
+        old_board.setLayout(self.g_o_board.layout())
+        old_board.hide()
+        old_board.deleteLater()
+        self.g_o_board.setLayout(new_go_board)
         self.update()
 
     def get_board(self):
@@ -117,6 +129,9 @@ class GameGUI(QStackedWidget):
         play_button = QPushButton("Play")
         play_button.clicked.connect(partial(self.new_game))
         landing_layout.addWidget(play_button, alignment=Qt.AlignmentFlag.AlignCenter)
+        replay_button = QPushButton("Replay Saved Game")
+        replay_button.clicked.connect(partial(self.replay_game, 'last_save.txt'))
+        landing_layout.addWidget(replay_button, alignment=Qt.AlignmentFlag.AlignCenter)
 
         type_box = QHBoxLayout()
         #type_box.setSpacing(0)
@@ -182,19 +197,33 @@ class GameGUI(QStackedWidget):
 
     def build_game_over_screen(self):
         screen = QWidget()
-        landing_layout = QVBoxLayout()
+        game_over_layout = QVBoxLayout()
         game_over_label = QLabel("Game Over")
         fnt = game_over_label.font()
         fnt.setPointSize(50)
         game_over_label.setFont(fnt)
-        landing_layout.addWidget(game_over_label, alignment=Qt.AlignmentFlag.AlignCenter)
+        game_over_layout.addWidget(game_over_label, alignment=Qt.AlignmentFlag.AlignCenter)
+
+        game_over_side_by_side = QHBoxLayout()
+        game_over_layout.addLayout(game_over_side_by_side)
+
+        game_over_stuff = QVBoxLayout()
         score_label = QLabel("Score: ")
         score_label.setFont(fnt)
         self.game_over_score = score_label
-        landing_layout.addWidget(self.game_over_score, alignment=Qt.AlignmentFlag.AlignCenter)
+        game_over_stuff.addWidget(self.game_over_score, alignment=Qt.AlignmentFlag.AlignCenter)
         play_button = QPushButton("Play")
         play_button.clicked.connect(partial(self.new_game))
-        landing_layout.addWidget(play_button, alignment=Qt.AlignmentFlag.AlignCenter)
+        replay_box = QHBoxLayout()
+        replay_box.addStretch()
+        save_button = QPushButton("Save Game")
+        save_button.clicked.connect(partial(self.controller.save_game, 'last_save.txt'))
+        replay_button = QPushButton("Replay Saved Game")
+        replay_button.clicked.connect(partial(self.replay_game, 'last_save.txt'))
+        replay_box.addWidget(save_button)
+        replay_box.addWidget(replay_button)
+        replay_box.addStretch()
+        game_over_stuff.addLayout(replay_box)
 
         type_box = QHBoxLayout()
         type_box.addStretch()
@@ -203,16 +232,22 @@ class GameGUI(QStackedWidget):
         for btn in self.game_over_type_select.buttons():
             type_box.addWidget(btn)
         type_box.addStretch()
-        landing_layout.addLayout(type_box)
+        game_over_stuff.addLayout(type_box)
 
         size_box = QHBoxLayout()
         size_box.addWidget(QLabel("Board Size:"), alignment=Qt.AlignmentFlag.AlignRight)
         self.game_over_size_select = BoardSizeSelect(self, self.controller.get_board_type_data())
         size_box.addWidget(self.game_over_size_select, alignment=Qt.AlignmentFlag.AlignLeft)
-        landing_layout.addLayout(size_box)
-        
-        screen.setLayout(landing_layout)
+        game_over_stuff.addLayout(size_box)
+        game_over_stuff.addWidget(play_button, alignment=Qt.AlignmentFlag.AlignCenter)
+        game_over_layout.addLayout(game_over_stuff)
+
+        self.g_o_board = QWidget()
+        game_over_side_by_side.addWidget(self.g_o_board)
+
+        screen.setLayout(game_over_layout)
         return screen
+        
 
 class BoardTypeSelect(QButtonGroup):
     def __init__(self, parent, types):

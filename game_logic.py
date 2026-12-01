@@ -166,3 +166,6 @@ class GameLogic():
 
     def get_valid_sizes(self):
         return self.valid_sizes
+
+    def override_board(self, new_board):
+        self.board = new_board
