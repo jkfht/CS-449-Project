@@ -139,6 +139,7 @@ class PegSolitaireController:
             return False
         with open(filename, 'r') as f:
             self.game_history = [eval(line.strip()) for line in f]
+        return True
 
     def start_replay(self, filename):
         self.replay_step = 0
